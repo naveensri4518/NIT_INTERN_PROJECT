@@ -10,15 +10,12 @@ Browser (React SPA) --HTTPS/JSON, HttpOnly cookie--> Spring Boot API --JPA--> My
                                                      controller > service > repository
 ```
 
-Rules that shape the code:
-
 - Only services start transactions. Controllers do not touch repositories.
-- Business arithmetic is in pure classes (`GstCalculator`, `ProductionVariance`, `ProductCosting`,
-  `WeightedAverageCosting`), so each rule has unit tests without a database.
-- Money is `BigDecimal` (amounts scale 2, rates scale 4, quantities scale 3). No `double` is used for money.
-- The browser never calculates tax or totals. It formats figures the server returns.
-- Authentication uses an HttpOnly session cookie set with `SameSite=Strict`. A custom `X-Requested-With` header is
-  required on cookie-authenticated writes, which blocks cross-site form posts.
+- Business arithmetic sits in pure classes (`GstCalculator`, `ProductionVariance`, `ProductCosting`,
+  `WeightedAverageCosting`), so each rule is unit tested without a database.
+- Money is `BigDecimal`: amounts to 2 decimals, rates to 4, quantities to 3.
+- The browser formats figures and never computes tax or totals.
+- The session cookie is HttpOnly and `SameSite=Strict`. Cookie-authenticated writes need `X-Requested-With`.
 
 ## 2. Entity relationships
 
@@ -127,9 +124,4 @@ come from a `document_sequences` row locked inside the issuing transaction, so p
 
 GSTR-3B and GST registers are summaries of this data. They are informational. Nothing is filed.
 
-## 7. Known limitations
-
-- The sign-in token stays valid until it expires, even after a user is deactivated.
-- Validation runs before authorization, so an incomplete request from an unauthorized user returns 400, not 403.
-- Concurrency is tested for invoicing, run completion and first-of-year numbering. Load testing is not done.
-- Hosting is not verified. See [deployment.md](deployment.md).
+Known limitations and open items are listed in the [README](../README.md#known-limitations).
