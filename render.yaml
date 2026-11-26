@@ -1,0 +1,33 @@
+# Render Blueprint for the NEXORA ERP frontend only.
+# Render has no native Java runtime, so the backend is deployed separately (see docs/deployment.md).
+# Not yet deployed: this file has not been applied to a Render account.
+#
+# Before the first deploy, replace the VITE_API_BASE_URL value with the public URL of the backend.
+# The backend must be on the same site as this frontend (for example app.example.edu and api.example.edu),
+# because the session cookie is SameSite=Strict.
+
+services:
+  - type: web
+    name: nexora-erp-frontend
+    runtime: static
+    rootDir: frontend
+    buildCommand: npm ci && npm run build
+    staticPublishPath: dist
+    pullRequestPreviewsEnabled: false
+    envVars:
+      - key: NODE_VERSION
+        value: "22.12.0"
+      - key: VITE_API_BASE_URL
+        value: https://api.example.edu/api
+    routes:
+      # Single-page app: send unknown paths to index.html so React Router can handle them.
+      - type: rewrite
+        source: /*
+        destination: /index.html
+    headers:
+      - path: /*
+        name: X-Content-Type-Options
+        value: nosniff
+      - path: /*
+        name: Referrer-Policy
+        value: strict-origin-when-cross-origin
